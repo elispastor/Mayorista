@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulpo Cordial - Prototipo Mayorista</title>
+    <style>
+        :root {
+            --amarillo: #FFBA08;
+            --verde-oscuro: #1B4332;
+            --verde-medio: #2D6A4F;
+            --blanco: #F8F9FA;
+            --gris: #E9ECEF;
+            --texto: #212529;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--blanco); color: var(--texto); padding-bottom: 70px; }
+        
+        /* Header */
+        header { background-color: var(--verde-oscuro); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        header h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        .pulpito-icon { font-size: 1.5rem; }
+        
+        /* Tabs */
+        .tabs { display: flex; background: white; border-bottom: 1px solid var(--gris); position: sticky; top: 60px; z-index: 99; }
+        .tab { flex: 1; text-align: center; padding: 12px; font-weight: bold; color: var(--verde-medio); cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab.active { color: var(--verde-oscuro); border-bottom-color: var(--amarillo); }
+
+        /* Contenido */
+        .section { display: none; padding: 20px; }
+        .section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Tarjetas */
+        .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 5px solid var(--amarillo); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .card-title { font-weight: 800; color: var(--verde-oscuro); font-size: 1.1rem; }
+        .badge { background: var(--verde-medio); color: white; padding: 3px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .badge-warning { background: #E85D04; }
+        
+        /* Productos */
+        .product-list { margin-top: 10px; }
+        .product-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--gris); font-size: 0.9rem; }
+        .product-item:last-child { border-bottom: none; }
+        .price { font-weight: bold; color: var(--verde-medio); }
+        
+        /* Botones */
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.2s; margin-top: 10px; }
+        .btn-primary { background: var(--amarillo); color: var(--texto); }
+        .btn-primary:hover { background: #e0a800; }
+        .btn-secondary { background: var(--verde-medio); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--verde-medio); color: var(--verde-medio); }
+
+        /* Metricas */
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .metric-card { background: var(--verde-oscuro); color: white; padding: 15px; border-radius: 10px; text-align: center; }
+        .metric-value { font-size: 1.5rem; font-weight: 900; color: var(--amarillo); }
+        .metric-label { font-size: 0.8rem; color: #ccc; }
+
+        /* Modal Simulacion */
+        #modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        #modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 15px; padding: 25px; width: 100%; max-width: 400px; text-align: center; }
+        .modal-icon { font-size: 3rem; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1><span class="pulpito-icon">🐙</span> Pulpo Cordial</h1>
+        <span style="font-size: 0.8rem; background: var(--amarillo); color: var(--texto); padding: 4px 8px; border-radius: 10px; font-weight: bold;">PROTOTIPO</span>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" onclick="cambiarTab('dashboard')">Resumen</div>
+        <div class="tab" onclick="cambiarTab('cargas')">Cargas</div>
+        <div class="tab" onclick="cambiarTab('logistica')">Logística</div>
+    </div>
+
+    <!-- SECCIÓN 1: DASHBOARD (Lo que ve el dueño del sistema) -->
+    <div id="dashboard" class="section active">
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value">1</div>
+                <div class="metric-label">Camión en Camino</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">$850</div>
+                <div class="metric-label">Dinero en Garantía</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">15</div>
+                <div class="metric-label">Bodegueros Activos</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">1</div>
+                <div class="metric-label">Motorizado Listo</div>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 15px; color: var(--verde-oscuro);">Próximos Arribos</h3>
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Camión del Zulia</span>
+                <span class="badge">En Tránsito</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Llegada: Mañana 6:00 AM - Plaza de Toros</p>
+            <div class="product-list">
+                <div class="product-item"><span>Cambur (Racimo)</span> <span class="price">$5.00</span></div>
+                <div class="product-item"><span>Plátano (Cesta)</span> <span class="price">$12.00</span></div>
+            </div>
+            <button class="btn btn-primary" onclick="simularReserva()">Simular Reserva de Bodeguero</button>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 2: CARGAS (Lo que ve el comerciante) -->
+    <div id="cargas" class="section">
+        <div class="card" style="border-left-color: var(--verde-medio);">
+            <div class="card-header">
+                <span class="card-title">Feria de Verduras - Distribuidor Local</span>
+                <span class="badge">Disponible Hoy</span>
+            </div>
+            <p style="font-size: 0.9rem; color: #666; margin-bottom: 10px;">Punto de entrega: Sitio Físico (Av. Principal)</p>
+            <div class="product-list">
+                <div class="product-item"><span>Papa (Bulto 45kg)</span> <span class="price">$18.00</span></div>
+                <div class="product-item"><span>Tomate (Caja)</span> <span class="price">$10.00</span></div>
+                <div class="product-item"><span>Cebolla (Bulto)</span> <span class="price">$15.00</span></div>
+            </div>
+            <button class="btn btn-outline" onclick="alert('Para integrar el comedor social, aquí podrías habilitar un botón de Donación para el excedente.')">Ver opción de Donación (Comedor Social)</button>
+        </div>
+
+        <div class="card" style="border-left-color: #0077B6;">
+            <div class="card-header">
+                <span class="card-title">Pescador de Choroní</span>
+                <span class="badge badge-warning">Llega 3:00 PM</span>
+            </div>
+            <div class="product-list">
+                <div class="product-item"><span>Corocoro (Kg)</span> <span class="price">$2.50</span></div>
+                <div class="product-item"><span>Lisa (Kg)</span> <span class="price">$2.00</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 3: LOGÍSTICA (Lo que ve el motorizado) -->
+    <div id="logistica" class="section">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🏍️</div>
+            <h3 style="color: var(--verde-oscuro);">Hola, Motorizado #1</h3>
+            <p style="color: #666; margin-bottom: 15px;">Tienes un flete pendiente.</p>
+            
+            <div style="background: var(--gris); padding: 15px; border-radius: 10px; text-align: left; margin-bottom: 15px;">
+                <p><strong>Recoger en:</strong> Plaza de Toros (Camión del Zulia)</p>
+                <p><strong>Entregar en:</strong> Bodega "La Esperanza"</p>
+                <p><strong>Paquete:</strong> 20 Racimos de Cambur</p>
+                <p style="color: var(--verde-medio); font-weight: bold; margin-top: 10px;">Tu Ganancia: $3.00</p>
+            </div>
+
+            <button class="btn btn-primary" onclick="simularEntrega()">Aceptar y Entregar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Simulación -->
+    <div id="modal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">✅</div>
+            <h2 id="modalTitle" style="color: var(--verde-oscuro); margin-bottom: 10px;">¡Éxito!</h2>
+            <p id="modalText" style="margin-bottom: 20px;">Acción simulada correctamente.</p>
+            <button class="btn btn-secondary" onclick="cerrarModal()">Entendido</button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica de las pestañas
+        function cambiarTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Simulación de Reserva
+        function simularReserva() {
+            document.getElementById('modalIcon').innerText = '🛒';
+            document.getElementById('modalTitle').innerText = 'Reserva Exitosa';
+            document.getElementById('modalText').innerText = 'El Bodeguero ha reservado 20 racimos de cambur. El pago de $100 ha sido retenido en garantía (KYC verificado). El Camionero ya sabe que tiene la venta asegurada.';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        // Simulación de Entrega
+        function simularEntrega() {
+            document.getElementById('modalIcon').innerText = '🏍️💨';
+            document.getElementById('modalTitle').innerText = '¡Flete Entregado!';
+            document.getElementById('modalText').innerText = 'El motorizado entregó el pedido en la bodega. El Bodeguero confirmó la recepción. El pago se ha liberado al camionero y el motorizado ha recibido sus $3.00 en su tarjeta Pulpo Cordial.';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
